@@ -10,7 +10,7 @@ from fontTools import subset
 
 src, page, out = sys.argv[1:]
 page = Path(page)
-pages = ([page] if page.is_file() else [page / 'index.html', *sorted((page / 'tutorials').rglob('*.html')), *sorted((page / 'changelog').rglob('*.html')), *sorted((page / 'download').rglob('*.html')), *sorted((page / 'pricing').rglob('*.html'))])
+pages = ([page] if page.is_file() else [page / 'index.html', *sorted((page / 'tutorials').rglob('*.html')), *sorted((page / 'changelog').rglob('*.html')), *sorted((page / 'download').rglob('*.html')), *sorted((page / 'pricing').rglob('*.html')), *sorted((page / 'buy').rglob('*.html')), page / 'buy.js'])
 text = '\n'.join(p.read_text(encoding='utf-8') for p in pages)
 chars = set(re.findall(r'[‘-”…⺀-⻿　-〿㐀-䶿一-鿿豈-﫿︰-﹏＀-￯]', text))
 print('字数', len(chars))

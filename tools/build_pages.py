@@ -54,6 +54,9 @@ BILLING = [
         '可以和作者商量定制功能：你店里具体需要什么，作者单独给你做',
         '提的建议和遇到的问题，作者优先处理']),
 ]
+# 价格页版本名 → 登记处商品编号前缀（cloud/license-server/shop.py 的 PLANS：basic-month、pro-year……）
+PLAN_IDS = {'基础版': 'basic', '高级版': 'pro'}
+
 FEATURES = ['付款后自动发货：卡密、网盘链接、文字，支持多规格和接口实时取卡', '关键词自动回复，图文一起发，买家语音自动转文字',
             '发货后自动提醒买家确认收货，有售后的单自动跳过', '确认收货后自动好评，自动求小红花',
             '一个客户端登录多个闲鱼店铺，消息集中处理', '经营数据与逐笔对账、导出', '掉线自动续登，掉线和久未回复邮件提醒']
@@ -71,12 +74,12 @@ def nav(active):
 <div class="nav-links">''' + ''.join(
         f'<a href="{url}"' + (' aria-current="page"' if active == url else '') + f'>{label}</a>'
         for url, label in links
-    ) + '</div><a class="btn btn-sm" href="/#buy">加 QQ 群购买</a></div></nav>'
+    ) + '</div><a class="btn btn-sm" href="/buy/">购买</a></div></nav>'
 
 
 def footer():
     return '''<footer class="foot"><div class="wrap foot-in">
-<div class="site-footer-links"><a href="/">产品介绍</a><a href="/pricing/">价格</a><a href="/tutorials/">使用教程</a><a href="/changelog/">更新日志</a><a href="/download/">下载客户端</a><a href="/#buy">联系群主</a></div>
+<div class="site-footer-links"><a href="/">产品介绍</a><a href="/pricing/">价格</a><a href="/tutorials/">使用教程</a><a href="/changelog/">更新日志</a><a href="/download/">下载客户端</a><a href="/buy/">在线购买</a><a href="/#buy">联系群主</a></div>
 <p><b>闲鱼智控</b>　闲鱼卖家的电脑客户端</p><p class="small">© 2026 闲鱼智控　·　本软件为第三方卖家工具，与闲鱼官方无关</p>
 <p class="foot-badge"><a href="https://xinquji.com" target="_blank" rel="noopener noreferrer"><img src="https://xinquji.com/badge" alt="Featured on 新趣集" style="width:200px;height:54px;" width="200" height="54" loading="lazy"></a></p></div></footer>'''
 
@@ -293,7 +296,8 @@ def build():
         + f'</div><p class="plan-fit">{fit}</p><p class="plan-price"><b>{price}</b> 元 / 月</p>'
         + f'<p class="plan-year">按年付 <b>{year}</b> 元 / 年<span>约 8 折</span></p><ul>'
         + ''.join(f'<li>{esc(item)}</li>' for item in items)
-        + '</ul><a class="btn" href="/#buy">加 QQ 群购买</a></section>'
+        + f'</ul><div class="plan-actions"><a class="btn" href="/buy/?plan={PLAN_IDS[name]}-month">在线购买</a>'
+        + f'<a class="plan-alt" href="/buy/?plan={PLAN_IDS[name]}-year">按年付购买</a></div></section>'
         for n, (name, price, year, fit, badge, items) in enumerate(plans))
     billing_html = ''.join(
         f'<section class="billing-card{" billing-year" if n else ""}"><h3>{name}</h3><p class="billing-fit">{fit}</p><ul>'
@@ -328,6 +332,8 @@ def build():
         ('以前买的激活码算哪个版本？', '此前购买的激活码都按高级版使用，账号数量不限，更新客户端后也不变。'),
         ('基础版激活码对客户端版本有要求吗？', '需要 1.4.0 及以上版本。官网下载的就是最新版；装着旧版本的，先在「关于与更新」里检查更新。'),
         ('没买能先下载看看吗？', '能。下载安装后不激活也能打开，看看界面和功能；想登录店铺实际用一用，进 QQ 群私聊客服可以领免费试用。正式使用要输入激活码。'),
+        ('在线买了怎么拿激活码？', '在购买页用支付宝或微信付款，付款成功后页面上直接显示激活码，复制到客户端的「输入激活码」就能用。下单时留了手机号或邮箱的，关掉页面后也能在购买页的「找回订单」里查到。'),
+        ('怎么续费？', '在购买页选「给已有激活码续费」，输入原来的激活码、选同一个版本付款，时长直接加到原来的码上，不用换码。付完在客户端「关于与更新」的授权信息里点「重新检查」立即生效。'),
     ]
     faq_html = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in faqs)
     body = head(title, desc, 'Pricing') + f'''<div class="wrap">
@@ -335,9 +341,11 @@ def build():
 <section class="content-section" aria-labelledby="billing"><div class="section-heading"><h2 id="billing">按月付还是按年付</h2><p>两种付法软件功能一样，区别在价格和能不能定制</p></div><div class="billing">{billing_html}</div></section>
 <section class="content-section" aria-labelledby="compare"><div class="section-heading"><h2 id="compare">两个版本对比</h2><p>两个版本都最多激活两台电脑</p></div>{table}</section>
 <section class="content-section" aria-labelledby="pricing-faq"><div class="section-heading"><h2 id="pricing-faq">关于版本和购买</h2></div><div class="faq">{faq_html}</div></section>
-<div class="help-strip"><p>拿不准选哪个？进 QQ 群私聊群主，说说你有几个店铺。</p><a href="/#buy">加 QQ 群购买 →</a></div></div>'''
+<div class="help-strip"><p>拿不准选哪个？进 QQ 群私聊群主，说说你有几个店铺；也可以先领免费试用。</p><a href="/#buy">加 QQ 群 →</a></div></div>'''
     pages.append(page('/pricing/', title, desc, body, '/pricing/', seo_title='闲鱼智控价格：基础版 19 元 / 月，高级版 29 元 / 月，按年付约 8 折', section='产品',
                       extra=[seo.software(ORIGIN, PLANS, LATEST, FEATURES)]))
+
+    pages.append(buy_page())
 
     title = '更新日志'
     desc = '记录每个安装版的新功能、体验优化与问题修复。看看闲鱼智控最近有哪些变化。'
@@ -415,6 +423,73 @@ def app_guide():
     target = ROOT / 'app/guide.json'
     target.parent.mkdir(exist_ok=True)
     target.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
+
+
+def buy_page():
+    """官网在线购买（2026-12-08）：页面骨架在这里，下单、付款、取码由 /buy.js 调激活码登记处的 /api/v1/shop/*。
+
+    价格以登记处为准（接口 /api/v1/shop/plans）；这里的 PLANS 只用来在接口回来之前先画出四个商品。
+    登记处没开放在线购买、或者连不上时，页面改成引导进 QQ 群购买。
+    样式沿用价格页：全站宋体、象牙白卡片、胶囊按钮；左边选商品，右边订单（手机上叠成一列）。"""
+    title = '购买激活码'
+    desc = '用支付宝或微信在线付款，付完立刻拿到激活码。一份授权可以激活两台电脑，Mac 和 Windows 都能用；也可以给已有的激活码续费。'
+    tiles = ''.join(
+        f'<label class="buy-plan" data-plan="{PLAN_IDS[name]}-{period}" data-tier="{PLAN_IDS[name]}">'
+        f'<input type="radio" name="plan" value="{PLAN_IDS[name]}-{period}">'
+        f'<span class="buy-plan-top"><span class="buy-plan-name">{name}</span><span class="buy-plan-period">{label}</span></span>'
+        f'<span class="buy-plan-price"><b>{price}</b> 元 / {unit}</span>'
+        f'<span class="buy-plan-fit">{fit}{"，约 8 折" if period == "year" else ""}</span></label>'
+        for name, month, year, fit, badge, items in PLANS
+        for period, label, price, unit in (('month', '按月付', month, '月'), ('year', '按年付', year, '年')))
+    body = head(title, desc, 'Buy') + f'''<div class="wrap buy-page" id="buy-app">
+<noscript><p class="note">在线购买需要开启 JavaScript。也可以<a class="text-link" href="/#buy">进 QQ 群私聊群主购买</a>。</p></noscript>
+<p class="buy-banner" id="buy-last" hidden></p>
+<div class="buy-closed note" id="buy-closed" hidden><p id="buy-closed-text">在线购买暂未开放。</p><p><a class="text-link" href="/#buy">进 QQ 群私聊群主购买 →</a></p></div>
+
+<form class="buy-form" id="buy-form" novalidate>
+<div class="buy-main">
+<div class="buy-kind" role="radiogroup" aria-label="买新码还是续费"><label><input type="radio" name="kind" value="new" checked>买新激活码</label><label><input type="radio" name="kind" value="renew">给已有激活码续费</label></div>
+<div class="buy-renew" id="buy-renew" hidden><div class="buy-inline"><input id="buy-renew-code" type="text" inputmode="latin" autocomplete="off" spellcheck="false" placeholder="原来的激活码，比如 ABCD-EFGH-JKMN-PQRS" aria-label="原来的激活码"><button type="button" class="btn btn-ghost" id="buy-renew-check">查一下</button></div><p class="buy-hint" id="buy-renew-info">续费只能选同一个版本，时长加在原来的码上，不用换码。</p></div>
+<div class="buy-plans" id="buy-plans" role="radiogroup" aria-label="版本和时长">{tiles}</div>
+<p class="buy-hint">两个版本功能完全一样，区别只在每台电脑能登录几个闲鱼账号。<a class="text-link" href="/pricing/">看两个版本的详细对比</a></p>
+</div>
+
+<aside class="buy-order" aria-label="订单">
+<h2>订单</h2>
+<p class="buy-order-item" id="buy-order-item">先在左边选一个版本和时长</p>
+<p class="buy-order-total">合计 <b id="buy-total">0</b> 元</p>
+<label class="buy-field" for="buy-contact">联系方式<span>选填</span></label>
+<input id="buy-contact" type="text" maxlength="64" autocomplete="email" placeholder="手机号或邮箱">
+<p class="buy-hint">关掉页面、换了设备后，凭订单号和它找回激活码。</p>
+<p class="buy-field">付款方式</p>
+<div class="buy-channels" id="buy-channels" role="radiogroup" aria-label="付款方式"></div>
+<button type="submit" class="btn buy-pay-btn" id="buy-submit">去付款</button>
+<p class="buy-error" id="buy-error" role="alert"></p>
+<ul class="buy-notes"><li>付完立刻显示激活码</li><li>一份授权激活两台电脑</li><li>从第一次激活开始计时</li></ul>
+</aside>
+</form>
+
+<section class="buy-panel" id="buy-pay" hidden aria-live="polite">
+<h2 id="buy-pay-title">扫码付款</h2><p class="buy-pay-meta" id="buy-pay-meta"></p>
+<div class="buy-qr" id="buy-qr"></div><p class="buy-pay-hint" id="buy-pay-hint"></p>
+<p class="buy-pay-status" id="buy-pay-status">等待付款…</p>
+<p class="buy-pay-actions"><a class="btn" id="buy-pay-open" href="#" hidden>打开支付宝付款</a><button type="button" class="btn btn-ghost" id="buy-pay-back">换个商品或付款方式</button></p>
+</section>
+
+<section class="buy-panel buy-result" id="buy-result" hidden aria-live="polite">
+<h2 id="buy-result-title">付款成功</h2><p id="buy-result-lede"></p>
+<div class="buy-code" id="buy-code-box"><code id="buy-code"></code><button type="button" class="btn btn-sm" id="buy-copy">复制激活码</button></div>
+<p class="buy-pay-meta" id="buy-result-meta"></p>
+<ol class="buy-steps" id="buy-result-steps"><li>还没装客户端的，先<a class="text-link" href="/download/">下载安装</a>。</li><li>打开客户端，点「输入激活码」，粘贴上面的激活码完成激活。</li><li>一份授权可以激活两台电脑；遇到问题<a class="text-link" href="/#buy">进 QQ 群</a>私聊群主。</li></ol>
+<p><button type="button" class="btn btn-ghost" id="buy-again">再买一份</button></p>
+</section>
+
+<div class="faq buy-lookup"><details id="buy-lookup"><summary>找回订单</summary>
+<form class="buy-inline" id="buy-lookup-form" novalidate><input id="buy-lookup-no" type="text" autocomplete="off" spellcheck="false" placeholder="订单号，XZ 开头" aria-label="订单号"><input id="buy-lookup-contact" type="text" autocomplete="email" placeholder="下单时留的手机号或邮箱" aria-label="联系方式"><button type="submit" class="btn btn-ghost">查订单</button></form>
+<p>下单时没留联系方式、又关掉了页面的，带上订单号进 QQ 群私聊群主。</p></details></div>
+</div>
+<script src="/vendor/qrcode-1.4.4.js" defer></script><script src="/buy.js" defer></script>'''
+    return page('/buy/', title, desc, body, '/buy/', seo_title='在线购买闲鱼智控激活码（支付宝 / 微信）', section='产品')
 
 
 def home():

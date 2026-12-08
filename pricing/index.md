@@ -23,7 +23,7 @@ Pricing
 - 一份授权激活两台电脑，Mac 和 Windows 都能用
 - 全部功能：自动发货、自动回复、提醒收货、自动评价、经营数据
 
-[加 QQ 群购买](https://xianyu.dongeai.com/#buy)
+[在线购买](https://xianyu.dongeai.com/buy/?plan=basic-month)[按年付购买](https://xianyu.dongeai.com/buy/?plan=basic-year)
 
 ## 高级版
 
@@ -40,7 +40,7 @@ Pricing
 - 一份授权激活两台电脑，Mac 和 Windows 都能用
 - 全部功能：自动发货、自动回复、提醒收货、自动评价、经营数据
 
-[加 QQ 群购买](https://xianyu.dongeai.com/#buy)
+[在线购买](https://xianyu.dongeai.com/buy/?plan=pro-month)[按年付购买](https://xianyu.dongeai.com/buy/?plan=pro-year)
 
 ## 按月付还是按年付
 
@@ -112,9 +112,17 @@ Pricing
 
 能。下载安装后不激活也能打开，看看界面和功能；想登录店铺实际用一用，进 QQ 群私聊客服可以领免费试用。正式使用要输入激活码。
 
-拿不准选哪个？进 QQ 群私聊群主，说说你有几个店铺。
+### 在线买了怎么拿激活码？
 
-[加 QQ 群购买 →](https://xianyu.dongeai.com/#buy)
+在购买页用支付宝或微信付款，付款成功后页面上直接显示激活码，复制到客户端的「输入激活码」就能用。下单时留了手机号或邮箱的，关掉页面后也能在购买页的「找回订单」里查到。
+
+### 怎么续费？
+
+在购买页选「给已有激活码续费」，输入原来的激活码、选同一个版本付款，时长直接加到原来的码上，不用换码。付完在客户端「关于与更新」的授权信息里点「重新检查」立即生效。
+
+拿不准选哪个？进 QQ 群私聊群主，说说你有几个店铺；也可以先领免费试用。
+
+[加 QQ 群 →](https://xianyu.dongeai.com/#buy)
 
 ---
 
