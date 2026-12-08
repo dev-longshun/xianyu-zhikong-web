@@ -298,3 +298,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 @media (max-width: 900px) {
   .buy-trial { align-items: flex-start; flex-direction: column; gap: 8px; }
 }
+/* 下单前的人机验证（Cloudflare Turnstile，2026-12-08）：放在付款按钮上方，宽度随订单卡 */
+.buy-captcha { margin: 18px 0 14px; }
+.buy-captcha #buy-captcha-widget { min-height: 65px; }
+.buy-captcha .buy-error { margin-top: 6px; }

@@ -21,6 +21,42 @@
   if (!app) return;
   var form = $('buy-form');
   var state = { plans: [], channels: [], renew: null, order: null, token: '', contact: '', timer: 0, apiIndex: 0, clockOffset: 0 };
+  // 人机验证（登记处 2.1.0）：价目表接口给了站点密钥才启用；令牌一次性，每次下单后不管成败都换新的
+  var captcha = { siteKey: '', widget: null, token: '', failed: false };
+  var CAPTCHA_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  var CAPTCHA_FAILED = '人机验证加载不出来，刷新一下页面，或进 QQ 群私聊群主购买。';
+
+  function setupCaptcha(siteKey) {
+    captcha.siteKey = siteKey;
+    var box = $('buy-captcha');
+    box.hidden = false;
+    var giveUp = window.setTimeout(function () {
+      if (captcha.widget === null) { captcha.failed = true; $('buy-captcha-msg').textContent = CAPTCHA_FAILED; }
+    }, 8000);
+    var render = function () {
+      if (!window.turnstile || captcha.widget !== null) return;
+      window.clearTimeout(giveUp);
+      captcha.failed = false;
+      $('buy-captcha-msg').textContent = '';
+      captcha.widget = window.turnstile.render($('buy-captcha-widget'), {
+        sitekey: siteKey, action: 'buy-order', theme: 'light', language: 'zh-cn', size: 'flexible',
+        callback: function (token) { captcha.token = token; showError(''); },
+        'expired-callback': function () { captcha.token = ''; },
+        'error-callback': function () { captcha.token = ''; }
+      });
+    };
+    var script = document.createElement('script');
+    script.src = CAPTCHA_SRC;
+    script.async = true;
+    script.onload = render;
+    script.onerror = function () { window.clearTimeout(giveUp); captcha.failed = true; $('buy-captcha-msg').textContent = CAPTCHA_FAILED; };
+    document.head.appendChild(script);
+  }
+
+  function resetCaptcha() {
+    captcha.token = '';
+    if (captcha.widget !== null && window.turnstile) window.turnstile.reset(captcha.widget);
+  }
 
   // ------------------------------------------------------------------ 接口
 
@@ -178,12 +214,15 @@
     var ready = renew && !state.renew ? checkRenew() : Promise.resolve(true);
     ready.then(function (ok) {
       if (!ok) return showError('续费要先填对原来的激活码。');
+      if (captcha.siteKey && !captcha.token) return showError(captcha.failed ? CAPTCHA_FAILED : '先完成上面的人机验证，再去付款。');
       var button = $('buy-submit');
       button.disabled = true;
       var contact = $('buy-contact').value.trim();
       return request('/api/v1/shop/orders', {
-        plan: plan, channel: channel, contact: contact, renewCode: renew ? $('buy-renew-code').value.trim() : '', mobile: MOBILE
+        plan: plan, channel: channel, contact: contact, renewCode: renew ? $('buy-renew-code').value.trim() : '', mobile: MOBILE,
+        turnstileToken: captcha.token
       }).then(function (data) {
+        resetCaptcha();
         state.token = data.token;
         state.contact = contact;
         saveLast(data.orderNo, data.token, contact);
@@ -195,6 +234,7 @@
         }
         showOrder(data);
       }, function (error) {
+        resetCaptcha();
         showError(error.code === 'closed' ? '在线购买暂未开放，请进 QQ 群私聊群主购买。' : error.message);
       }).then(function () { button.disabled = false; });
     });
@@ -439,6 +479,7 @@
       if (orderNo && token) return loadOrder(orderNo, token);
       if (!data.open) return closed('在线购买暂未开放。');
       if (!state.channels.length) return closed('在线付款暂时不能用。');
+      if (data.turnstileSiteKey) setupCaptcha(data.turnstileSiteKey);
       var last = readLast();
       if (last && last.orderNo && last.token && Date.now() - last.at < 7 * 86400 * 1000) {
         var banner = $('buy-last');

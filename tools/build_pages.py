@@ -488,6 +488,7 @@ def buy_page():
 <p class="buy-hint">关掉页面、换了设备后，凭订单号和它找回激活码。</p>
 <p class="buy-field">付款方式</p>
 <div class="buy-channels" id="buy-channels" role="radiogroup" aria-label="付款方式"></div>
+<div class="buy-captcha" id="buy-captcha" hidden><div id="buy-captcha-widget"></div><p class="buy-error" id="buy-captcha-msg" role="alert"></p></div>
 <button type="submit" class="btn buy-pay-btn" id="buy-submit">去付款</button>
 <p class="buy-error" id="buy-error" role="alert"></p>
 <p class="buy-refund-note">付款前请看：只有激活失败才退款，其他情况不退，也不支持无理由退款。拿不准合不合用，先领一天试用。</p>
