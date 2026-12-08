@@ -56,10 +56,32 @@ BILLING = [
 ]
 # 价格页版本名 → 登记处商品编号前缀（cloud/license-server/shop.py 的 PLANS：basic-month、pro-year……）
 PLAN_IDS = {'基础版': 'basic', '高级版': 'pro'}
+# 退款规则（作者 2026-12-08 定）：只有激活失败才退，不支持无理由退款；拿不准的先领一天试用。购买页和价格页共用
+REFUND_RULE = '只有一种情况可以退款：付款后激活码在我们这边激活失败。遇到这种情况，带上订单号进 QQ 群私聊群主，核实后全额退回。除此之外，买错版本、不会用、不想用了等情况都不退款，也不支持无理由退款。不确定软件对你有没有用，请先进 QQ 群找客服领一天高级版试用，确认后再买。'
 
 FEATURES = ['付款后自动发货：卡密、网盘链接、文字，支持多规格和接口实时取卡', '关键词自动回复，图文一起发，买家语音自动转文字',
             '发货后自动提醒买家确认收货，有售后的单自动跳过', '确认收货后自动好评，自动求小红花',
             '一个客户端登录多个闲鱼店铺，消息集中处理', '经营数据与逐笔对账、导出', '掉线自动续登，掉线和久未回复邮件提醒']
+
+
+# 资源指纹（2026-12-08）：容器给 css / js / 字体缓存一天、文件名又不带哈希，发布后老访客会拿旧文件
+# （新页面配旧样式就整页走样）。所以页面里引用它们时带上内容指纹 ?v=xxx，内容一变地址就变，浏览器立刻重新下载。
+# 字体地址写在 style.css 里，先给它盖指纹，再算 style.css 自己的指纹。结果只取决于文件内容，CI 重新生成能对上。
+ASSET_FILES = ('style.css', 'site.css', 'site.js', 'main.js', 'buy.js')
+ASSET = {}
+
+
+def file_hash(name):
+    return hashlib.sha256((ROOT / name).read_bytes()).hexdigest()[:10]
+
+
+def stamp_assets():
+    path = ROOT / 'style.css'
+    source = path.read_text()
+    stamped = re.sub(r'url\("(fonts/[^"?]+\.woff2)(?:\?v=[0-9a-f]+)?"\)', lambda m: f'url("{m.group(1)}?v={file_hash(m.group(1))}")', source)
+    if stamped != source:
+        path.write_text(stamped)
+    ASSET.update({name: f'/{name}?v={file_hash(name)}' for name in ASSET_FILES})
 
 
 def esc(value):
@@ -106,8 +128,8 @@ def page(url, title, desc, body, active, article=False, seo_title=None, modified
 <title>{esc(full_title)}</title><meta name="description" content="{esc(desc)}"><meta name="author" content="闲鱼智控">
 <link rel="canonical" href="{ORIGIN}{url}"><meta property="og:type" content="{'article' if article else 'website'}"><meta property="og:site_name" content="闲鱼智控"><meta property="og:title" content="{esc(full_title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{ORIGIN}{url}"><meta property="og:image" content="{ORIGIN}/img/t-msg.webp">
 <link rel="alternate" type="text/markdown" href="{url}index.md">{f'<meta property="article:modified_time" content="{modified}">' if modified else ''}
-<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/site.css"><link rel="icon" type="image/png" href="/img/favicon.png"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">{schema}</head>
-<body>{nav(active)}<main id="content">{body}</main>{footer()}<script src="/site.js" defer></script></body></html>
+<link rel="stylesheet" href="{ASSET['style.css']}"><link rel="stylesheet" href="{ASSET['site.css']}"><link rel="icon" type="image/png" href="/img/favicon.png"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">{schema}</head>
+<body>{nav(active)}<main id="content">{body}</main>{footer()}<script src="{ASSET['site.js']}" defer></script></body></html>
 '''
     destination = ROOT / url.lstrip('/') / 'index.html'
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -249,6 +271,7 @@ def article_page(item):
 
 
 def build():
+    stamp_assets()
     pages = ['/']
     title = '使用教程'
     desc = '从安装激活到功能设置，按步骤开始使用闲鱼智控。图文说明与视频演示，选择适合你的方式。'
@@ -333,6 +356,7 @@ def build():
         ('基础版激活码对客户端版本有要求吗？', '需要 1.4.0 及以上版本。官网下载的就是最新版；装着旧版本的，先在「关于与更新」里检查更新。'),
         ('没买能先下载看看吗？', '能。下载安装后不激活也能打开，看看界面和功能；想登录店铺实际用一用，进 QQ 群私聊客服可以领免费试用。正式使用要输入激活码。'),
         ('在线买了怎么拿激活码？', '在购买页用支付宝或微信付款，付款成功后页面上直接显示激活码，复制到客户端的「输入激活码」就能用。下单时留了手机号或邮箱的，关掉页面后也能在购买页的「找回订单」里查到。'),
+        ('能退款吗？', REFUND_RULE),
         ('怎么续费？', '在购买页选「给已有激活码续费」，输入原来的激活码、选同一个版本付款，时长直接加到原来的码上，不用换码。付完在客户端「关于与更新」的授权信息里点「重新检查」立即生效。'),
     ]
     faq_html = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in faqs)
@@ -448,6 +472,7 @@ def buy_page():
 
 <form class="buy-form" id="buy-form" novalidate>
 <div class="buy-main">
+<div class="buy-trial"><p>还没用过？先进 QQ 群找客服领一天高级版试用，确认合用再买。</p><a href="/#buy">加 QQ 群 →</a></div>
 <div class="buy-kind" role="radiogroup" aria-label="买新码还是续费"><label><input type="radio" name="kind" value="new" checked>买新激活码</label><label><input type="radio" name="kind" value="renew">给已有激活码续费</label></div>
 <div class="buy-renew" id="buy-renew" hidden><div class="buy-inline"><input id="buy-renew-code" type="text" inputmode="latin" autocomplete="off" spellcheck="false" placeholder="原来的激活码，比如 ABCD-EFGH-JKMN-PQRS" aria-label="原来的激活码"><button type="button" class="btn btn-ghost" id="buy-renew-check">查一下</button></div><p class="buy-hint" id="buy-renew-info">续费只能选同一个版本，时长加在原来的码上，不用换码。</p></div>
 <div class="buy-plans" id="buy-plans" role="radiogroup" aria-label="版本和时长">{tiles}</div>
@@ -465,6 +490,7 @@ def buy_page():
 <div class="buy-channels" id="buy-channels" role="radiogroup" aria-label="付款方式"></div>
 <button type="submit" class="btn buy-pay-btn" id="buy-submit">去付款</button>
 <p class="buy-error" id="buy-error" role="alert"></p>
+<p class="buy-refund-note">付款前请看：只有激活失败才退款，其他情况不退，也不支持无理由退款。拿不准合不合用，先领一天试用。</p>
 <ul class="buy-notes"><li>付完立刻显示激活码</li><li>一份授权激活两台电脑</li><li>从第一次激活开始计时</li></ul>
 </aside>
 </form>
@@ -486,9 +512,10 @@ def buy_page():
 
 <div class="faq buy-lookup"><details id="buy-lookup"><summary>找回订单</summary>
 <form class="buy-inline" id="buy-lookup-form" novalidate><input id="buy-lookup-no" type="text" autocomplete="off" spellcheck="false" placeholder="订单号，XZ 开头" aria-label="订单号"><input id="buy-lookup-contact" type="text" autocomplete="email" placeholder="下单时留的手机号或邮箱" aria-label="联系方式"><button type="submit" class="btn btn-ghost">查订单</button></form>
-<p>下单时没留联系方式、又关掉了页面的，带上订单号进 QQ 群私聊群主。</p></details></div>
+<p>下单时没留联系方式、又关掉了页面的，带上订单号进 QQ 群私聊群主。</p></details>
+<details id="buy-refund"><summary>退款规则</summary><p>{REFUND_RULE}</p></details></div>
 </div>
-<script src="/vendor/qrcode-1.4.4.js" defer></script><script src="/buy.js" defer></script>'''
+<script src="/vendor/qrcode-1.4.4.js" defer></script><script src="{ASSET['buy.js']}" defer></script>'''
     return page('/buy/', title, desc, body, '/buy/', seo_title='在线购买闲鱼智控激活码（支付宝 / 微信）', section='产品')
 
 
@@ -515,6 +542,9 @@ def home():
     source, n = re.subn(r'<!-- seo:start.*?<!-- seo:end -->', lambda _m: block, source, flags=re.S)
     if n != 1:
         raise SystemExit('index.html 里没找到 <!-- seo:start --> … <!-- seo:end --> 标记')
+    # 首页手写的 css / js 引用也换成带指纹的地址（见 ASSET）
+    source = re.sub(r'(href|src)="/?(style\.css|site\.css|site\.js|main\.js)(?:\?v=[0-9a-f]+)?"',
+                    lambda m: f'{m.group(1)}="{ASSET[m.group(2)]}"', source)
     path.write_text(source)
     (ROOT / 'index.md').write_text(seo.markdown_page(source, ORIGIN, '/'))
     PAGES.insert(0, ('/', '闲鱼智控首页：功能、价格、下载', desc, '产品'))

@@ -3,7 +3,7 @@
 <title>在线购买闲鱼智控激活码（支付宝 / 微信）</title><meta name="description" content="用支付宝或微信在线付款，付完立刻拿到激活码。一份授权可以激活两台电脑，Mac 和 Windows 都能用；也可以给已有的激活码续费。"><meta name="author" content="闲鱼智控">
 <link rel="canonical" href="https://xianyu.dongeai.com/buy/"><meta property="og:type" content="website"><meta property="og:site_name" content="闲鱼智控"><meta property="og:title" content="在线购买闲鱼智控激活码（支付宝 / 微信）"><meta property="og:description" content="用支付宝或微信在线付款，付完立刻拿到激活码。一份授权可以激活两台电脑，Mac 和 Windows 都能用；也可以给已有的激活码续费。"><meta property="og:url" content="https://xianyu.dongeai.com/buy/"><meta property="og:image" content="https://xianyu.dongeai.com/img/t-msg.webp">
 <link rel="alternate" type="text/markdown" href="/buy/index.md">
-<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/site.css"><link rel="icon" type="image/png" href="/img/favicon.png"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "@id": "https://xianyu.dongeai.com/#org", "name": "闲鱼智控", "url": "https://xianyu.dongeai.com/", "logo": "https://xianyu.dongeai.com/img/apple-touch-icon.png"}</script></head>
+<link rel="stylesheet" href="/style.css?v=3fdbe842f7"><link rel="stylesheet" href="/site.css?v=bf6d5bd90c"><link rel="icon" type="image/png" href="/img/favicon.png"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "@id": "https://xianyu.dongeai.com/#org", "name": "闲鱼智控", "url": "https://xianyu.dongeai.com/", "logo": "https://xianyu.dongeai.com/img/apple-touch-icon.png"}</script></head>
 <body><a class="skip-link" href="#content">跳到正文</a>
 <nav class="nav site-nav" aria-label="主导航"><div class="nav-in">
 <a class="brand" href="/"><img class="brand-mark" src="/img/logo.webp" width="26" height="26" alt="">闲鱼智控</a>
@@ -14,6 +14,7 @@
 
 <form class="buy-form" id="buy-form" novalidate>
 <div class="buy-main">
+<div class="buy-trial"><p>还没用过？先进 QQ 群找客服领一天高级版试用，确认合用再买。</p><a href="/#buy">加 QQ 群 →</a></div>
 <div class="buy-kind" role="radiogroup" aria-label="买新码还是续费"><label><input type="radio" name="kind" value="new" checked>买新激活码</label><label><input type="radio" name="kind" value="renew">给已有激活码续费</label></div>
 <div class="buy-renew" id="buy-renew" hidden><div class="buy-inline"><input id="buy-renew-code" type="text" inputmode="latin" autocomplete="off" spellcheck="false" placeholder="原来的激活码，比如 ABCD-EFGH-JKMN-PQRS" aria-label="原来的激活码"><button type="button" class="btn btn-ghost" id="buy-renew-check">查一下</button></div><p class="buy-hint" id="buy-renew-info">续费只能选同一个版本，时长加在原来的码上，不用换码。</p></div>
 <div class="buy-plans" id="buy-plans" role="radiogroup" aria-label="版本和时长"><label class="buy-plan" data-plan="basic-month" data-tier="basic"><input type="radio" name="plan" value="basic-month"><span class="buy-plan-top"><span class="buy-plan-name">基础版</span><span class="buy-plan-period">按月付</span></span><span class="buy-plan-price"><b>19</b> 元 / 月</span><span class="buy-plan-fit">一台电脑管一个店铺</span></label><label class="buy-plan" data-plan="basic-year" data-tier="basic"><input type="radio" name="plan" value="basic-year"><span class="buy-plan-top"><span class="buy-plan-name">基础版</span><span class="buy-plan-period">按年付</span></span><span class="buy-plan-price"><b>178</b> 元 / 年</span><span class="buy-plan-fit">一台电脑管一个店铺，约 8 折</span></label><label class="buy-plan" data-plan="pro-month" data-tier="pro"><input type="radio" name="plan" value="pro-month"><span class="buy-plan-top"><span class="buy-plan-name">高级版</span><span class="buy-plan-period">按月付</span></span><span class="buy-plan-price"><b>29</b> 元 / 月</span><span class="buy-plan-fit">一台电脑管多个店铺</span></label><label class="buy-plan" data-plan="pro-year" data-tier="pro"><input type="radio" name="plan" value="pro-year"><span class="buy-plan-top"><span class="buy-plan-name">高级版</span><span class="buy-plan-period">按年付</span></span><span class="buy-plan-price"><b>278</b> 元 / 年</span><span class="buy-plan-fit">一台电脑管多个店铺，约 8 折</span></label></div>
@@ -31,6 +32,7 @@
 <div class="buy-channels" id="buy-channels" role="radiogroup" aria-label="付款方式"></div>
 <button type="submit" class="btn buy-pay-btn" id="buy-submit">去付款</button>
 <p class="buy-error" id="buy-error" role="alert"></p>
+<p class="buy-refund-note">付款前请看：只有激活失败才退款，其他情况不退，也不支持无理由退款。拿不准合不合用，先领一天试用。</p>
 <ul class="buy-notes"><li>付完立刻显示激活码</li><li>一份授权激活两台电脑</li><li>从第一次激活开始计时</li></ul>
 </aside>
 </form>
@@ -52,9 +54,10 @@
 
 <div class="faq buy-lookup"><details id="buy-lookup"><summary>找回订单</summary>
 <form class="buy-inline" id="buy-lookup-form" novalidate><input id="buy-lookup-no" type="text" autocomplete="off" spellcheck="false" placeholder="订单号，XZ 开头" aria-label="订单号"><input id="buy-lookup-contact" type="text" autocomplete="email" placeholder="下单时留的手机号或邮箱" aria-label="联系方式"><button type="submit" class="btn btn-ghost">查订单</button></form>
-<p>下单时没留联系方式、又关掉了页面的，带上订单号进 QQ 群私聊群主。</p></details></div>
+<p>下单时没留联系方式、又关掉了页面的，带上订单号进 QQ 群私聊群主。</p></details>
+<details id="buy-refund"><summary>退款规则</summary><p>只有一种情况可以退款：付款后激活码在我们这边激活失败。遇到这种情况，带上订单号进 QQ 群私聊群主，核实后全额退回。除此之外，买错版本、不会用、不想用了等情况都不退款，也不支持无理由退款。不确定软件对你有没有用，请先进 QQ 群找客服领一天高级版试用，确认后再买。</p></details></div>
 </div>
-<script src="/vendor/qrcode-1.4.4.js" defer></script><script src="/buy.js" defer></script></main><footer class="foot"><div class="wrap foot-in">
+<script src="/vendor/qrcode-1.4.4.js" defer></script><script src="/buy.js?v=40683305a8" defer></script></main><footer class="foot"><div class="wrap foot-in">
 <div class="site-footer-links"><a href="/">产品介绍</a><a href="/pricing/">价格</a><a href="/tutorials/">使用教程</a><a href="/changelog/">更新日志</a><a href="/download/">下载客户端</a><a href="/buy/">在线购买</a><a href="/#buy">联系群主</a></div>
 <p><b>闲鱼智控</b>　闲鱼卖家的电脑客户端</p><p class="small">© 2026 闲鱼智控　·　本软件为第三方卖家工具，与闲鱼官方无关</p>
-<p class="foot-badge"><a href="https://xinquji.com" target="_blank" rel="noopener noreferrer"><img src="https://xinquji.com/badge" alt="Featured on 新趣集" style="width:200px;height:54px;" width="200" height="54" loading="lazy"></a></p></div></footer><script src="/site.js" defer></script></body></html>
+<p class="foot-badge"><a href="https://xinquji.com" target="_blank" rel="noopener noreferrer"><img src="https://xinquji.com/badge" alt="Featured on 新趣集" style="width:200px;height:54px;" width="200" height="54" loading="lazy"></a></p></div></footer><script src="/site.js?v=c52bc1dce4" defer></script></body></html>

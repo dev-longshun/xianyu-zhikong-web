@@ -3,14 +3,14 @@
    python tools/subset_font.py <NotoSerifSC[wght].ttf> index.html fonts/ */
 @font-face {
   font-family: "XGJ Serif SC";
-  src: local("Source Han Serif SC"), local("Noto Serif CJK SC"), url("fonts/serif-sc-400.woff2") format("woff2");
+  src: local("Source Han Serif SC"), local("Noto Serif CJK SC"), url("fonts/serif-sc-400.woff2?v=f98b20673d") format("woff2");
   font-weight: 400;
   font-display: swap;
   unicode-range: U+2018-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: "XGJ Serif SC";
-  src: local("Source Han Serif SC SemiBold"), local("Noto Serif CJK SC SemiBold"), url("fonts/serif-sc-600.woff2") format("woff2");
+  src: local("Source Han Serif SC SemiBold"), local("Noto Serif CJK SC SemiBold"), url("fonts/serif-sc-600.woff2?v=873f5dfb72") format("woff2");
   font-weight: 500 700;
   font-display: swap;
   unicode-range: U+2018-201D, U+2026, U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
