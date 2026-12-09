@@ -21,13 +21,42 @@
   if (!app) return;
   var form = $('buy-form');
   var state = { plans: [], channels: [], renew: null, order: null, token: '', contact: '', timer: 0, apiIndex: 0, clockOffset: 0 };
-  // 人机验证（登记处 2.1.0）：价目表接口给了站点密钥才启用；令牌一次性，每次下单后不管成败都换新的
-  var captcha = { siteKey: '', widget: null, token: '', failed: false };
+  // 人机验证（登记处 2.1.0）：价目表接口给了站点密钥才启用；令牌一次性，每次下单后不管成败都换新的。
+  // 2.2.0 起服务商可以是自托管 Cap（captchaProvider = 'cap'）：组件和 WASM 都从本站 /cap/ 取，nginx 转到 capd
+  var captcha = { siteKey: '', widget: null, token: '', failed: false, provider: '' };
   var CAPTCHA_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
   var CAPTCHA_FAILED = '人机验证加载不出来，刷新一下页面，或进 QQ 群私聊群主购买。';
 
-  function setupCaptcha(siteKey) {
+  function setupCap(siteKey) {
+    var assets = location.origin + '/cap/assets/';
+    window.CAP_CUSTOM_WASM_URL = assets + 'cap_wasm_bg.wasm';
+    window.CAP_CUSTOM_HASHWX_URL = assets + 'hashwx.wasm';
+    window.CAP_PAKO_URL = assets + 'pako_inflate.min.js';
+    var render = function () {
+      $('buy-captcha-msg').textContent = '';
+      var holder = $('buy-captcha-widget');
+      holder.textContent = '';
+      var widget = document.createElement('cap-widget');
+      widget.setAttribute('data-cap-api-endpoint', location.origin + '/cap/' + siteKey + '/');
+      widget.addEventListener('solve', function (e) { captcha.token = e.detail.token; showError(''); });
+      widget.addEventListener('reset', function () { captcha.token = ''; });
+      widget.addEventListener('error', function () { captcha.token = ''; });
+      holder.appendChild(widget);
+      captcha.widget = widget;
+    };
+    captcha.render = render;
+    var script = document.createElement('script');
+    script.src = assets + 'widget.js';
+    script.async = true;
+    script.onload = render;
+    script.onerror = function () { captcha.failed = true; $('buy-captcha-msg').textContent = CAPTCHA_FAILED; };
+    document.head.appendChild(script);
+  }
+
+  function setupCaptcha(siteKey, provider) {
     captcha.siteKey = siteKey;
+    captcha.provider = provider || '';
+    if (captcha.provider === 'cap') { $('buy-captcha').hidden = false; return setupCap(siteKey); }
     var box = $('buy-captcha');
     box.hidden = false;
     var giveUp = window.setTimeout(function () {
@@ -55,6 +84,8 @@
 
   function resetCaptcha() {
     captcha.token = '';
+    // Cap：换一个新组件（令牌一次性）
+    if (captcha.provider === 'cap') { if (captcha.render) captcha.render(); return; }
     if (captcha.widget !== null && window.turnstile) window.turnstile.reset(captcha.widget);
   }
 
@@ -479,7 +510,7 @@
       if (orderNo && token) return loadOrder(orderNo, token);
       if (!data.open) return closed('在线购买暂未开放。');
       if (!state.channels.length) return closed('在线付款暂时不能用。');
-      if (data.turnstileSiteKey) setupCaptcha(data.turnstileSiteKey);
+      if (data.turnstileSiteKey) setupCaptcha(data.turnstileSiteKey, data.captchaProvider);
       var last = readLast();
       if (last && last.orderNo && last.token && Date.now() - last.at < 7 * 86400 * 1000) {
         var banner = $('buy-last');
