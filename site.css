@@ -260,6 +260,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .buy-pay-meta { margin: 8px 0 0; color: var(--muted); font-size: 15px; word-break: break-all; }
 .buy-qr { display: flex; min-height: 40px; margin: 26px 0 0; }
 .buy-qr canvas, .buy-qr img { width: 216px; height: 216px; padding: 8px; background: #fff; border: 1px solid var(--line-faint); border-radius: 12px; image-rendering: pixelated; }
+.buy-qr-frame { display: inline-flex; padding: 8px; background: #fff; border: 1px solid var(--line-faint); border-radius: 12px; color-scheme: light; }
+.buy-qr-frame iframe { display: block; width: 200px; height: 200px; border: 0; background: #fff; color-scheme: light; overflow: hidden; }
 .buy-pay-hint { margin: 16px 0 0; font-size: 16px; }
 .buy-pay-status { margin: 6px 0 0; color: var(--brand); font-size: 15px; }
 .buy-pay-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 0; }

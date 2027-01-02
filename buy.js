@@ -13,8 +13,44 @@
   var STORE_KEY = 'xzk_buy_last_order';
   var MOBILE = /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(navigator.userAgent);
   var IN_WECHAT = /MicroMessenger/i.test(navigator.userAgent);
+  var DESKTOP_QUERY = '(min-width: 768px) and (hover: hover) and (pointer: fine)';
+  var ALIPAY_FRAME_SIZE = 200;
   var CHANNEL_NAMES = { alipay: '支付宝', wechat: '微信支付' };
   var TIER_NAMES = { basic: '基础版', pro: '高级版' };
+
+  function isDesktop() {
+    return !MOBILE && !!(window.matchMedia && window.matchMedia(DESKTOP_QUERY).matches);
+  }
+
+  function safeWebUrl(value) {
+    if (!value) return '';
+    try {
+      var url = new URL(value);
+      var okProto = url.protocol === 'https:' || (LOCAL && url.protocol === 'http:');
+      if (!okProto || url.username || url.password) return '';
+      return url.toString();
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function resolveAlipayGoUrl(pay) {
+    if (!pay) return '';
+    if (typeof pay.goPath === 'string' && pay.goPath.indexOf('/api/v1/shop/alipay/go/') === 0) {
+      return safeWebUrl(API_BASES[state.apiIndex] + pay.goPath);
+    }
+    return safeWebUrl(pay.payUrl || pay.codeUrl || '');
+  }
+
+  function toAlipayFrameUrl(goUrl) {
+    try {
+      var url = new URL(goUrl);
+      url.searchParams.set('pc', '1');
+      return url.toString();
+    } catch (e) {
+      return '';
+    }
+  }
 
   var $ = function (id) { return document.getElementById(id); };
   var app = $('buy-app');
@@ -258,9 +294,10 @@
         state.contact = contact;
         saveLast(data.orderNo, data.token, contact);
         history.replaceState(null, '', '/buy/?order=' + encodeURIComponent(data.orderNo) + '&t=' + encodeURIComponent(data.token));
-        // 手机上用支付宝：直接跳支付宝付款页，付完回到本页（虎皮椒的 return_url）
-        if (MOBILE && data.channel === 'alipay' && data.pay && data.pay.payUrl) {
-          location.href = data.pay.payUrl;
+        // 手机上用支付宝（非微信内）：直接跳本站跳转入口进入支付宝收银台，付完跳回本页
+        var goUrl = data.channel === 'alipay' ? resolveAlipayGoUrl(data.pay) : '';
+        if (MOBILE && !IN_WECHAT && goUrl) {
+          location.href = goUrl;
           return;
         }
         showOrder(data);
@@ -289,10 +326,11 @@
     $('buy-pay').hidden = section !== 'pay';
     $('buy-result').hidden = section !== 'result';
     $('buy-closed').hidden = true;
+    if (section !== 'pay') $('buy-qr').textContent = '';
     if (section !== 'form') app.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
 
-  function drawQr(text) {
+  function drawQr(text, label) {
     var box = $('buy-qr');
     box.textContent = '';
     if (typeof qrcode !== 'function') {
@@ -310,7 +348,7 @@
     canvas.width = size;
     canvas.height = size;
     canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', '微信付款二维码');
+    canvas.setAttribute('aria-label', label || '微信付款二维码');
     var ctx = canvas.getContext('2d');
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, size, size);
@@ -338,21 +376,39 @@
     if (order.channel === 'alipay') {
       var box = $('buy-qr');
       box.textContent = '';
-      if (pay.qrImage) {
-        var img = document.createElement('img');
-        img.src = pay.qrImage;
-        img.alt = '支付宝付款二维码';
-        img.width = 220;
-        img.height = 220;
-        box.appendChild(img);
-      }
-      if (pay.payUrl) {
-        open.href = pay.payUrl;
+      var goUrl = resolveAlipayGoUrl(pay);
+      var desktopFrame = isDesktop() && goUrl ? toAlipayFrameUrl(goUrl) : '';
+      if (desktopFrame) {
+        // 电脑端嵌入支付宝官方订单码：避免扫码时弹「您即将离开支付宝」，并定死浅色防深色黑边
+        var wrap = document.createElement('div');
+        wrap.className = 'buy-qr-frame';
+        var iframe = document.createElement('iframe');
+        iframe.src = desktopFrame;
+        iframe.title = '支付宝付款二维码';
+        iframe.width = String(ALIPAY_FRAME_SIZE);
+        iframe.height = String(ALIPAY_FRAME_SIZE);
+        iframe.setAttribute('scrolling', 'no');
+        iframe.setAttribute('referrerpolicy', 'no-referrer');
+        iframe.style.width = ALIPAY_FRAME_SIZE + 'px';
+        iframe.style.height = ALIPAY_FRAME_SIZE + 'px';
+        iframe.style.colorScheme = 'light';
+        iframe.style.background = '#fff';
+        iframe.style.overflow = 'hidden';
+        wrap.appendChild(iframe);
+        box.appendChild(wrap);
+        $('buy-pay-hint').textContent = '打开手机支付宝扫一扫。';
+      } else if (goUrl) {
+        drawQr(goUrl, '支付宝付款二维码');
+        open.href = goUrl;
         open.hidden = false;
+        $('buy-pay-hint').textContent = IN_WECHAT
+          ? '微信内无法直接打开支付宝，请点右上角选「在浏览器打开」，或用另一台手机的支付宝扫码，也可以换微信付款。'
+          : MOBILE ? '在手机上可以直接点「打开支付宝付款」。' : '打开手机支付宝扫一扫。';
+      } else {
+        $('buy-pay-hint').textContent = '没能拿到付款地址，请换一种付款方式重新下单。';
       }
-      $('buy-pay-hint').textContent = MOBILE ? '在手机上可以直接点「打开支付宝付款」。' : '打开手机支付宝扫一扫。';
     } else {
-      if (pay.codeUrl) drawQr(pay.codeUrl);
+      if (pay.codeUrl) drawQr(pay.codeUrl, '微信付款二维码');
       $('buy-pay-hint').textContent = IN_WECHAT ? '长按二维码，选「识别图中二维码」付款。'
         : MOBILE ? '用另一台手机的微信扫码；或者截图后在微信里识别，也可以换支付宝付款。' : '打开手机微信扫一扫。';
     }
@@ -508,10 +564,16 @@
       }
       refreshForm();
       if (orderNo && token) return loadOrder(orderNo, token);
+      var last = readLast();
+      // 支付宝手机端付完跳回只带 ?order=，不带令牌：本机有同一单就自动补上令牌查结果，否则展开找回框
+      if (orderNo && !token) {
+        if (last && last.orderNo === orderNo && last.token) return loadOrder(orderNo, last.token);
+        $('buy-lookup-no').value = orderNo;
+        $('buy-lookup').open = true;
+      }
       if (!data.open) return closed('在线购买暂未开放。');
       if (!state.channels.length) return closed('在线付款暂时不能用。');
       if (data.turnstileSiteKey) setupCaptcha(data.turnstileSiteKey, data.captchaProvider);
-      var last = readLast();
       if (last && last.orderNo && last.token && Date.now() - last.at < 7 * 86400 * 1000) {
         var banner = $('buy-last');
         banner.hidden = false;
